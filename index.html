@@ -877,24 +877,41 @@
 
   <section class="chapter" id="anmeldung">
     <div class="chapter-head">
-      <h2>Anmeldung: Behandlung oder Gespräch</h2>
-      <p class="chapter-intro">Felder mit * sind Pflichtfelder. Die Angebote ersetzen keine ärztliche Diagnose oder Therapie.</p>
+      <h2>Termin anfragen</h2>
+      <p class="chapter-intro">In drei Schritten zu deiner Behandlung oder deinem Gespräch. Der Termin gilt erst, wenn ich ihn per E-Mail bestätigt habe.</p>
     </div>
     <form id="bookingForm" class="booking">
-      <label>Ich wünsche *<select name="Angebot" required><option value="">Bitte wählen</option><option>Behandlung</option><option>Gespräch</option></select></label>
-      <label>Vorname *<input type="text" name="Vorname" required autocomplete="given-name"></label>
-      <label>Nachname *<input type="text" name="Nachname" required autocomplete="family-name"></label>
-      <label>Geburtsdatum *<input type="date" name="Geburtsdatum" required ></label>
-      <label>Strasse und Nummer *<input type="text" name="Strasse" required autocomplete="street-address"></label>
-      <label>PLZ und Ort *<input type="text" name="Ort" required ></label>
-      <label>Telefon *<input type="tel" name="Telefon" required autocomplete="tel"></label>
-      <label>E-Mail *<input type="email" name="E-Mail" required autocomplete="email"></label>
-      <label>Wunschtermin<input type="datetime-local" name="Wunschtermin"  ></label>
-      <label class="full">Anliegen in wenigen Worten<textarea name="Anliegen" rows="4" placeholder="Bitte keine Diagnosen oder Arztberichte per E-Mail senden."></textarea></label>
-      <label class="full check"><input type="checkbox" required> Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mir ist bekannt, dass das Angebot keine medizinische Behandlung ersetzt. *</label>
-      <button type="submit" class="full">Anfrage als E-Mail vorbereiten</button>
-      <p class="full" id="bookingStatus" role="status"></p>
-      <p class="full">Klappt das Formular nicht? Schreib direkt an <a href="mailto:daniel64@bluewin.ch" style="color:var(--teal)">daniel64@bluewin.ch</a>.</p>
+      <fieldset><legend><b>1</b> Angebot</legend>
+        <div class="choices">
+          <label><input type="radio" name="Angebot" value="Behandlung" required><span>Behandlung</span></label>
+          <label><input type="radio" name="Angebot" value="Gespräch"><span>Gespräch</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend><b>2</b> Wunschtermin</legend>
+        <div class="cal-wrap">
+          <div>
+            <div class="cal-head"><button type="button" id="calPrev" aria-label="Vorheriger Monat">‹</button><strong id="calTitle" aria-live="polite"></strong><button type="button" id="calNext" aria-label="Nächster Monat">›</button></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div><p id="slotTitle">Bitte zuerst einen Tag wählen.</p><div class="slots" id="slots"></div></div>
+        </div>
+      </fieldset>
+      <fieldset><legend><b>3</b> Deine Angaben</legend>
+        <div class="fields">
+          <label>Vorname *<input type="text" name="Vorname" required autocomplete="given-name"></label>
+          <label>Nachname *<input type="text" name="Nachname" required autocomplete="family-name"></label>
+          <label>Geburtsdatum *<input type="date" name="Geburtsdatum" required ></label>
+          <label>Telefon *<input type="tel" name="Telefon" required autocomplete="tel"></label>
+          <label>Strasse und Nummer *<input type="text" name="Strasse" required autocomplete="street-address"></label>
+          <label>PLZ und Ort *<input type="text" name="Ort" required ></label>
+          <label>E-Mail *<input type="email" name="E-Mail" required autocomplete="email"></label>
+          <label class="full">Anliegen in wenigen Worten<textarea name="Anliegen" rows="4" placeholder="Bitte keine Diagnosen oder Arztberichte per E-Mail senden."></textarea></label>
+          <label class="full check"><input type="checkbox" required><span>Meine Angaben dürfen zur Bearbeitung der Anfrage verwendet werden. Das Angebot ersetzt keine ärztliche Diagnose oder Therapie. *</span></label>
+        </div>
+      </fieldset>
+      <button type="submit" class="send">Anfrage als E-Mail vorbereiten</button>
+      <p id="bookingStatus" role="status"></p>
+      <p>Klappt das Formular nicht? Schreib direkt an <a href="mailto:daniel64@bluewin.ch">daniel64@bluewin.ch</a>.</p>
     </form>
   </section>
 
@@ -914,6 +931,7 @@
 
 </main>
 
+<script src="termine.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

@@ -105,12 +105,52 @@ document.querySelectorAll('#scoreForm input[type="range"]').forEach(input => {
 
 computeScore();
 
-// ---------- Anmeldung ----------
+// ---------- Anmeldung mit Kalender ----------
 const BOOKING_EMAIL = 'daniel64@bluewin.ch';
-document.getElementById('bookingForm').addEventListener('submit', (e) => {
+const form = document.getElementById('bookingForm');
+const statusEl = document.getElementById('bookingStatus');
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+let month = new Date(today.getFullYear(), today.getMonth(), 1);
+let day = null, time = null;
+
+function freeSlots(d) {
+  if (d <= today || BELEGT.includes(key(d))) return [];
+  return (ZEITEN[d.getDay()] || []).filter(t => !BELEGT.includes(`${key(d)} ${t}`));
+}
+function button(text, pressed, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = text;
+  b.setAttribute('aria-pressed', pressed);
+  b.addEventListener('click', onClick);
+  return b;
+}
+function render() {
+  document.getElementById('calTitle').textContent = month.toLocaleDateString('de-CH', { month: 'long', year: 'numeric' });
+  document.getElementById('calPrev').disabled = month <= today;
+  const grid = document.getElementById('calGrid');
+  grid.replaceChildren(...['Mo','Di','Mi','Do','Fr','Sa','So'].map(n => Object.assign(document.createElement('span'), { textContent: n })));
+  for (let i = (month.getDay() + 6) % 7; i > 0; i--) grid.append(document.createElement('span'));
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= days; n++) {
+    const d = new Date(month.getFullYear(), month.getMonth(), n);
+    const b = button(n, day !== null && key(d) === key(day), () => { day = d; time = null; render(); });
+    b.disabled = freeSlots(d).length === 0;
+    grid.append(b);
+  }
+  if (!day) return;
+  document.getElementById('slotTitle').textContent = 'Freie Zeiten am ' + day.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('slots').replaceChildren(...freeSlots(day).map(t => button(t, t === time, () => { time = t; statusEl.textContent = ''; render(); })));
+}
+[['calPrev', -1], ['calNext', 1]].forEach(([id, step]) => document.getElementById(id).addEventListener('click', () => {
+  month = new Date(month.getFullYear(), month.getMonth() + step, 1); render();
+}));
+form.addEventListener('submit', (e) => {
   e.preventDefault();
-  const body = Array.from(new FormData(e.target), ([k, v]) => `${k}: ${v || '-'}`).join('\n');
-  window.location.href = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent('Anmeldung über Zellwerk')}&body=${encodeURIComponent(body)}`;
-  document.getElementById('bookingStatus').textContent =
-    'Dein E-Mail-Programm sollte sich öffnen. Die Anfrage ist erst verschickt, wenn du dort auf «Senden» klickst.';
+  if (!time) { statusEl.textContent = 'Bitte wähle noch einen Tag und eine Uhrzeit.'; return; }
+  const body = [`Termin: ${day.toLocaleDateString('de-CH')} um ${time}`, ...Array.from(new FormData(form), ([k, v]) => `${k}: ${v || '-'}`)].join('\n');
+  window.location.href = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent('Terminanfrage Zellwerk')}&body=${encodeURIComponent(body)}`;
+  statusEl.textContent = 'Dein E-Mail-Programm sollte sich öffnen. Die Anfrage ist erst verschickt, wenn du dort auf «Senden» klickst.';
 });
+render();

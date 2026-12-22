@@ -533,9 +533,24 @@ a:focus-visible, input:focus-visible, li:focus-visible {
 }
 
 .warnbox { border: 1px solid var(--coral); border-radius: 8px; padding: 1rem; background: var(--surface-a); }
-.booking { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.booking label { display: flex; flex-direction: column; gap: .35rem; }
-.booking .full { grid-column: 1 / -1; }
-.booking .check { flex-direction: row; align-items: flex-start; }
-.booking input:not([type="checkbox"]), .booking select, .booking textarea { width: 100%; padding: .7rem; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color-scheme: dark; }
-.booking button { padding: .9rem; font: inherit; font-weight: 600; cursor: pointer; background: var(--teal); color: var(--bg); border: 0; border-radius: 6px; }
+.booking { max-width: 760px; margin: 0 auto; display: grid; gap: 1.25rem; }
+.booking fieldset { min-width: 0; margin: 0; padding: 1.25rem; background: var(--surface-a); border: 1px solid var(--line); border-radius: 14px; }
+.booking legend { font-family: var(--serif); font-size: 1.2rem; padding: 0 .5rem; }
+.booking legend b { display: inline-block; width: 1.7rem; line-height: 1.7rem; text-align: center; border-radius: 50%; background: var(--gold); color: var(--bg); font-family: var(--sans); font-size: .9rem; margin-right: .4rem; }
+.booking a { color: var(--teal); }
+.choices, .fields, .cal-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+.choices input { position: absolute; opacity: 0; }
+.choices span { display: block; text-align: center; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.choices input:checked + span { border-color: var(--teal); background: rgba(87,214,196,.15); }
+.choices input:focus-visible + span { outline: 2px solid var(--gold); }
+.fields label { display: flex; flex-direction: column; gap: .35rem; font-size: .9rem; }
+.fields .full { grid-column: 1 / -1; }
+.fields .check { flex-direction: row; align-items: flex-start; }
+.fields input:not([type="checkbox"]), .fields textarea { width: 100%; padding: .7rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color-scheme: dark; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-head button, .cal-grid button, .slots button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .45rem 0; cursor: pointer; }
+.booking button:disabled { opacity: .25; cursor: default; }
+.booking button[aria-pressed="true"] { background: var(--teal); color: var(--bg); }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.booking .send { padding: 1rem; font: inherit; font-weight: 600; cursor: pointer; background: var(--teal); color: var(--bg); border: 0; border-radius: 10px; }

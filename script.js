@@ -104,3 +104,13 @@ document.querySelectorAll('#scoreForm input[type="range"]').forEach(input => {
 });
 
 computeScore();
+
+// ---------- Anmeldung ----------
+const BOOKING_EMAIL = 'daniel64@bluewin.ch';
+document.getElementById('bookingForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const body = Array.from(new FormData(e.target), ([k, v]) => `${k}: ${v || '-'}`).join('\n');
+  window.location.href = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent('Anmeldung über Zellwerk')}&body=${encodeURIComponent(body)}`;
+  document.getElementById('bookingStatus').textContent =
+    'Dein E-Mail-Programm sollte sich öffnen. Die Anfrage ist erst verschickt, wenn du dort auf «Senden» klickst.';
+});

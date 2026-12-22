@@ -531,3 +531,11 @@ a:focus-visible, input:focus-visible, li:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
+
+.warnbox { border: 1px solid var(--coral); border-radius: 8px; padding: 1rem; background: var(--surface-a); }
+.booking { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.booking label { display: flex; flex-direction: column; gap: .35rem; }
+.booking .full { grid-column: 1 / -1; }
+.booking .check { flex-direction: row; align-items: flex-start; }
+.booking input:not([type="checkbox"]), .booking select, .booking textarea { width: 100%; padding: .7rem; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color-scheme: dark; }
+.booking button { padding: .9rem; font: inherit; font-weight: 600; cursor: pointer; background: var(--teal); color: var(--bg); border: 0; border-radius: 6px; }

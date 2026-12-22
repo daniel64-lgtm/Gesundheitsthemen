@@ -154,3 +154,25 @@ form.addEventListener('submit', (e) => {
   statusEl.textContent = 'Dein E-Mail-Programm sollte sich öffnen. Die Anfrage ist erst verschickt, wenn du dort auf «Senden» klickst.';
 });
 render();
+
+// ---------- Deutsche Fehlermeldungen ----------
+function meldung(el) {
+  if (el.validity.badInput) return 'Bitte gib ein vollständiges, gültiges Datum ein.';
+  if (el.validity.valueMissing) {
+    if (el.type === 'radio') return 'Bitte wähle Behandlung oder Gespräch.';
+    if (el.type === 'checkbox') return 'Bitte bestätige dein Einverständnis.';
+    return 'Bitte fülle dieses Feld aus.';
+  }
+  if (el.validity.typeMismatch && el.type === 'email') return 'Bitte gib eine gültige E-Mail-Adresse ein.';
+  return 'Bitte prüfe deine Eingabe.';
+}
+form.querySelectorAll('input, textarea').forEach(el => {
+  el.addEventListener('invalid', () => {
+    el.setCustomValidity('');
+    if (!el.validity.valid) el.setCustomValidity(meldung(el));
+  });
+  ['input', 'change'].forEach(typ => el.addEventListener(typ, () => {
+    const gruppe = el.type === 'radio' ? form.querySelectorAll(`[name="${el.name}"]`) : [el];
+    gruppe.forEach(x => x.setCustomValidity(''));
+  }));
+});

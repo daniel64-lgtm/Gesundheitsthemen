@@ -117,7 +117,7 @@ let day = null, time = null;
 
 function freeSlots(d) {
   if (d <= today || BELEGT.includes(key(d))) return [];
-  return (ZEITEN[d.getDay()] || []).filter(t => !BELEGT.includes(`${key(d)} ${t}`));
+  return (ZEITEN[d.getDay()] || []).filter(t => t >= '08:00' && t < '17:00' && !BELEGT.includes(`${key(d)} ${t}`));
 }
 function button(text, pressed, onClick) {
   const b = document.createElement('button');

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Terminplaner</title>
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:720px;margin:0 auto;padding:1.5rem}
+button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.5rem;cursor:pointer}
+button.on{background:var(--teal);color:var(--bg)} button.off{background:var(--coral);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.5rem 0}
+.row b{width:2.2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Terminplaner</h1>
+<h2>1. Wochenzeiten</h2>
+<p>Grün = wird angeboten.</p>
+<div id="week"></div>
+<h2>2. Einzelne Tage</h2>
+<p>Tag wählen, dann belegte Zeiten anklicken. Rot = gesperrt.</p>
+<div class="row"><button id="prev">‹</button><strong id="title"></strong><button id="next">›</button></div>
+<div class="grid" id="grid"></div>
+<p id="dayTitle"></p>
+<div class="row" id="day"></div>
+<h2>3. Speichern</h2>
+<p>Lade die neue <code>termine.js</code> herunter und ersetze damit die Datei auf GitHub. Erst dann gilt die Änderung.</p>
+<button id="save">termine.js herunterladen</button>
+</main>
+<script src="termine.js"></script>
+<script>
+const HOURS = ['08','09','10','11','12','13','14','15','16'].map(h => h + ':00');
+const NAMES = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const week = {}; for (let d = 1; d <= 6; d++) week[d] = new Set(ZEITEN[d] || []);
+const blocked = new Set(BELEGT);
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+let month = new Date(now.getFullYear(), now.getMonth(), 1), sel = null, dirty = false;
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+function btn(text, cls, fn) { const b = el('button', text); b.type = 'button'; b.className = cls; b.onclick = fn; return b; }
+function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); dirty = true; render(); }
+function render() {
+  $('week').replaceChildren(...Object.keys(week).map(d => {
+    const row = el('div', ''); row.className = 'row';
+    row.append(el('b', NAMES[d]), ...HOURS.map(t => btn(t, week[d].has(t) ? 'on' : '', () => toggle(week[d], t))));
+    return row;
+  }));
+  $('title').textContent = month.toLocaleDateString('de-CH', { month: 'long', year: 'numeric' });
+  const cells = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(n => el('span', n));
+  for (let i = (month.getDay() + 6) % 7; i > 0; i--) cells.push(el('span', ''));
+  const last = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= last; n++) {
+    const d = new Date(month.getFullYear(), month.getMonth(), n), k = key(d);
+    const marked = [...blocked].some(x => x.startsWith(k));
+    const b = btn(marked ? n + ' •' : n, blocked.has(k) ? 'off' : sel && key(sel) === k ? 'on' : '', () => { sel = d; render(); });
+    cells.push(b);
+  }
+  $('grid').replaceChildren(...cells);
+  if (!sel) return;
+  const k = key(sel), times = [...(week[sel.getDay()] || [])].sort();
+  $('dayTitle').textContent = sel.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (times.length ? '' : ': keine Wochenzeiten an diesem Tag');
+  $('day').replaceChildren(
+    btn(blocked.has(k) ? 'Tag wieder freigeben' : 'Ganzen Tag sperren', '', () => toggle(blocked, k)),
+    ...times.map(t => btn(t, blocked.has(k) || blocked.has(`${k} ${t}`) ? 'off' : 'on', () => { if (!blocked.has(k)) toggle(blocked, `${k} ${t}`); })));
+}
+$('prev').onclick = () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(); };
+$('next').onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); };
+$('save').onclick = () => {
+  const zeiten = Object.entries(week).map(([d, s]) => `  ${d}: ${JSON.stringify([...s].sort())},`).join('\n');
+  const belegt = [...blocked].filter(x => x.slice(0, 10) >= key(now)).sort().map(x => `  '${x}',`).join('\n');
+  const file = `// Öffentliche Datei: NIE Namen eintragen.\nconst ZEITEN = {\n${zeiten}\n};\nconst BELEGT = [\n${belegt}\n];\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([file], { type: 'text/javascript' }));
+  a.download = 'termine.js'; a.click(); dirty = false;
+};
+window.onbeforeunload = e => { if (dirty) e.preventDefault(); };
+render();
+</script>
+</body>
+</html>
